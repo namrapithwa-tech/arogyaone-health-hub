@@ -135,7 +135,7 @@ const DoctorProfile = () => {
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link to="/contact" className="btn-primary inline-flex items-center justify-center gap-2">
+                <Link to={`/book-appointment/${doctor.id}`} className="btn-primary inline-flex items-center justify-center gap-2">
                   Book Appointment
                   <ChevronRight className="w-5 h-5" />
                 </Link>
