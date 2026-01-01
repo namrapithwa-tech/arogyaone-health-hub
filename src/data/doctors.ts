@@ -1,13 +1,4 @@
-import { Doctor } from "@/components/cards/DoctorCard";
-
-export interface OpdTimings {
-  morning: string;
-  evening: string;
-}
-
-export interface DoctorWithTimings extends Doctor {
-  opdTimings: OpdTimings;
-}
+import { DoctorWithTimings } from "@/types/doctor";
 
 export const doctors: DoctorWithTimings[] = [
   {
