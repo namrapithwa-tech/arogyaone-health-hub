@@ -1,6 +1,15 @@
 import { Doctor } from "@/components/cards/DoctorCard";
 
-export const doctors: Doctor[] = [
+export interface OpdTimings {
+  morning: string;
+  evening: string;
+}
+
+export interface DoctorWithTimings extends Doctor {
+  opdTimings: OpdTimings;
+}
+
+export const doctors: DoctorWithTimings[] = [
   {
     id: 1,
     name: "Dr. Rajesh Kumar",
@@ -9,6 +18,10 @@ export const doctors: Doctor[] = [
     experience: 15,
     availableDays: ["Mon", "Wed", "Fri"],
     opdTiming: "10:00 AM - 1:00 PM",
+    opdTimings: {
+      morning: "10:00 AM - 1:00 PM",
+      evening: "5:00 PM - 7:00 PM"
+    },
     image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop",
     languages: ["English", "Hindi", "Marathi"],
     consultationFee: 800,
@@ -22,6 +35,10 @@ export const doctors: Doctor[] = [
     experience: 12,
     availableDays: ["Tue", "Thu", "Sat"],
     opdTiming: "11:00 AM - 2:00 PM",
+    opdTimings: {
+      morning: "11:00 AM - 2:00 PM",
+      evening: "4:00 PM - 6:00 PM"
+    },
     image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=500&fit=crop",
     languages: ["English", "Hindi"],
     consultationFee: 750,
@@ -35,6 +52,10 @@ export const doctors: Doctor[] = [
     experience: 18,
     availableDays: ["Mon", "Tue", "Thu"],
     opdTiming: "9:00 AM - 12:00 PM",
+    opdTimings: {
+      morning: "9:00 AM - 12:00 PM",
+      evening: "4:30 PM - 6:30 PM"
+    },
     image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&h=500&fit=crop",
     languages: ["English", "Hindi", "Gujarati"],
     consultationFee: 700,
@@ -48,6 +69,10 @@ export const doctors: Doctor[] = [
     experience: 10,
     availableDays: ["Mon", "Wed", "Fri", "Sat"],
     opdTiming: "10:00 AM - 1:00 PM",
+    opdTimings: {
+      morning: "10:00 AM - 1:00 PM",
+      evening: "5:00 PM - 7:30 PM"
+    },
     image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=500&fit=crop",
     languages: ["English", "Hindi", "Telugu"],
     consultationFee: 600,
@@ -61,6 +86,10 @@ export const doctors: Doctor[] = [
     experience: 20,
     availableDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
     opdTiming: "9:00 AM - 6:00 PM",
+    opdTimings: {
+      morning: "9:00 AM - 1:00 PM",
+      evening: "3:00 PM - 6:00 PM"
+    },
     image: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=500&fit=crop",
     languages: ["English", "Hindi", "Urdu"],
     consultationFee: 500,
@@ -74,6 +103,10 @@ export const doctors: Doctor[] = [
     experience: 14,
     availableDays: ["Mon", "Wed", "Fri"],
     opdTiming: "11:00 AM - 3:00 PM",
+    opdTimings: {
+      morning: "11:00 AM - 3:00 PM",
+      evening: "4:00 PM - 6:00 PM"
+    },
     image: "https://images.unsplash.com/photo-1651008376811-b90baee60c1f?w=400&h=500&fit=crop",
     languages: ["English", "Hindi", "Malayalam"],
     consultationFee: 700,
