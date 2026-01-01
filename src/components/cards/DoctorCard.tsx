@@ -1,20 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Calendar, Clock, Award } from "lucide-react";
-
-export interface Doctor {
-  id: number;
-  name: string;
-  department: string;
-  qualification: string;
-  experience: number;
-  availableDays: string[];
-  opdTiming: string;
-  image: string;
-  languages?: string[];
-  consultationFee?: number;
-  about?: string;
-}
+import { Doctor } from "@/types/doctor";
 
 interface DoctorCardProps {
   doctor: Doctor;
