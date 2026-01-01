@@ -1,5 +1,8 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 import { 
   CheckCircle2, 
   Calendar, 
@@ -8,9 +11,9 @@ import {
   Phone, 
   Stethoscope,
   MapPin,
-  Printer,
+  Download,
   Home,
-  Download
+  FileText
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -35,11 +38,37 @@ interface Appointment {
 
 const AppointmentSlipPage = () => {
   const { appointmentId } = useParams();
+  const navigate = useNavigate();
+  const slipRef = useRef<HTMLDivElement>(null);
+  const [downloaded, setDownloaded] = useState(false);
   
   // Get appointment from localStorage
   const appointments: Appointment[] = JSON.parse(localStorage.getItem("appointments") || "[]");
   const appointment = appointments.find(a => a.id === appointmentId);
   const doctor = appointment ? doctors.find(d => d.id === appointment.doctorId) : null;
+
+  const downloadPDF = async () => {
+    if (!slipRef.current || !appointment) return;
+
+    const element = slipRef.current;
+
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+    });
+
+    const imgData = canvas.toDataURL("image/png");
+
+    const pdf = new jsPDF("p", "mm", "a4");
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+    pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+    pdf.save(`Appointment_${appointment.id}.pdf`);
+
+    setDownloaded(true);
+  };
 
   if (!appointment || !doctor) {
     return (
@@ -74,168 +103,127 @@ const AppointmentSlipPage = () => {
     return `Evening: ${doctor.opdTimings.evening}`;
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   return (
     <div className="min-h-screen bg-secondary">
       <Header />
 
-      {/* Success Header */}
-      <section className="gradient-bg py-12">
-        <div className="container-custom text-center">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5, type: "spring" }}
-            className="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-4"
-          >
-            <CheckCircle2 className="w-12 h-12 text-white" />
-          </motion.div>
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-3xl md:text-4xl font-bold text-primary-foreground mb-2"
-          >
-            Appointment Confirmed!
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="text-primary-foreground/80"
-          >
-            Your appointment has been successfully booked
-          </motion.p>
-        </div>
+      {/* Success Alert */}
+      <section className="container-custom pt-8">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-start gap-3"
+        >
+          <CheckCircle2 className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <h5 className="font-semibold text-green-800 text-lg">Appointment Booked Successfully</h5>
+            <p className="text-green-700">
+              Appointment No: <span className="font-bold">{appointment.id}</span>
+            </p>
+          </div>
+        </motion.div>
       </section>
 
-      <div className="container-custom py-10">
+      <div className="container-custom py-8">
         <div className="max-w-2xl mx-auto">
-          {/* Appointment Slip Card */}
+          {/* PDF Content - This is what gets converted to PDF */}
           <motion.div
+            ref={slipRef}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="card-hospital overflow-hidden print:shadow-none"
-            id="appointment-slip"
+            transition={{ delay: 0.2 }}
+            className="bg-white border border-border rounded-xl p-8 shadow-hospital"
           >
-            {/* Slip Header */}
-            <div className="bg-primary text-primary-foreground p-6 -mx-6 -mt-6 mb-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-bold">ArogyaOne Hospital</h2>
-                  <p className="text-sm opacity-80">Appointment Slip</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm opacity-80">Booking ID</p>
-                  <p className="font-mono font-bold">{appointment.id}</p>
-                </div>
-              </div>
+            {/* Hospital Header */}
+            <div className="border-b border-border pb-4 mb-6">
+              <h4 className="text-2xl font-bold text-primary">ArogyaOne Hospital</h4>
+              <p className="text-muted-foreground text-sm">123, Healthcare Boulevard, Medical City, Mumbai - 400001</p>
             </div>
 
-            {/* Status Badge */}
-            <div className="flex justify-center mb-6">
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100 text-amber-800 font-medium">
-                <Clock className="w-4 h-4" />
-                Status: {appointment.status}
-              </span>
-            </div>
-
-            {/* Doctor Details */}
-            <div className="flex items-center gap-4 p-4 bg-secondary rounded-xl mb-6">
-              <img
-                src={doctor.image}
-                alt={doctor.name}
-                className="w-16 h-16 rounded-xl object-cover object-top"
-              />
-              <div>
-                <p className="text-sm text-primary font-medium">{doctor.department}</p>
-                <h3 className="font-bold text-foreground text-lg">{doctor.name}</h3>
-                <p className="text-sm text-muted-foreground">{doctor.qualification}</p>
+            {/* Appointment Confirmed Card */}
+            <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-green-600" />
+                <h5 className="font-semibold text-green-800">Appointment Confirmed</h5>
               </div>
-            </div>
-
-            {/* Appointment Details Grid */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="p-4 bg-secondary rounded-xl">
-                <div className="flex items-center gap-2 text-primary mb-1">
-                  <Calendar className="w-4 h-4" />
-                  <span className="text-sm font-medium">Date</span>
-                </div>
-                <p className="font-semibold text-foreground">{formatDate(appointment.date)}</p>
-              </div>
-              <div className="p-4 bg-secondary rounded-xl">
-                <div className="flex items-center gap-2 text-primary mb-1">
-                  <Clock className="w-4 h-4" />
-                  <span className="text-sm font-medium">Time Slot</span>
-                </div>
-                <p className="font-semibold text-foreground">{getTimeSlotLabel()}</p>
-              </div>
-            </div>
-
-            {/* Patient Details */}
-            <div className="border-t border-border pt-6 mb-6">
-              <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-                <User className="w-4 h-4 text-primary" />
-                Patient Details
-              </h4>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Name</p>
-                  <p className="font-medium text-foreground">{appointment.name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Phone</p>
-                  <p className="font-medium text-foreground">{appointment.phone}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Age</p>
-                  <p className="font-medium text-foreground">{appointment.age} years</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Gender</p>
-                  <p className="font-medium text-foreground">{appointment.gender}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Hospital Address */}
-            <div className="border-t border-border pt-6 mb-6">
-              <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-primary" />
-                Hospital Address
-              </h4>
-              <p className="text-muted-foreground">
-                ArogyaOne Hospital<br />
-                123, Healthcare Boulevard, Medical City<br />
-                Mumbai, Maharashtra - 400001
+              <p className="text-green-700 mt-1">
+                <strong>Appointment Number: </strong>
+                <span className="font-bold">{appointment.id}</span>
               </p>
             </div>
 
-            {/* Important Instructions */}
-            <div className="bg-accent/30 border border-accent rounded-xl p-4 mb-6">
-              <div className="flex items-start gap-3">
-                <Stethoscope className="w-5 h-5 text-accent-foreground mt-0.5 flex-shrink-0" />
+            {/* Patient Information */}
+            <div className="mb-6">
+              <h6 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <User className="w-4 h-4 text-primary" />
+                Patient Information
+              </h6>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <p><span className="text-muted-foreground">Name:</span> <span className="font-medium">{appointment.name}</span></p>
+                <p><span className="text-muted-foreground">Mobile:</span> <span className="font-medium">{appointment.phone}</span></p>
+                <p><span className="text-muted-foreground">Gender:</span> <span className="font-medium">{appointment.gender}</span></p>
+                <p><span className="text-muted-foreground">Age:</span> <span className="font-medium">{appointment.age} years</span></p>
+              </div>
+            </div>
+
+            <hr className="border-border mb-6" />
+
+            {/* Doctor Information */}
+            <div className="mb-6">
+              <h6 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <Stethoscope className="w-4 h-4 text-primary" />
+                Doctor Information
+              </h6>
+              <div className="flex items-center gap-4">
+                <img
+                  src={doctor.image}
+                  alt={doctor.name}
+                  className="w-16 h-16 rounded-xl object-cover object-top"
+                />
                 <div>
-                  <p className="font-medium text-accent-foreground mb-2">Important Instructions</p>
-                  <ul className="text-sm text-accent-foreground/80 space-y-1">
-                    <li>• Please arrive 15 minutes before your scheduled time</li>
-                    <li>• Visit the Registration Desk on the ground floor</li>
-                    <li>• Carry a valid ID proof (Aadhar/PAN/Driving License)</li>
-                    <li>• Bring any previous medical reports if available</li>
-                    <li>• Consultation fee: ₹{doctor.consultationFee}</li>
-                  </ul>
+                  <p className="font-bold text-foreground text-lg">{doctor.name}</p>
+                  <p className="text-primary font-medium">{doctor.department}</p>
+                  <p className="text-sm text-muted-foreground">{doctor.qualification}</p>
                 </div>
               </div>
             </div>
 
-            {/* Emergency Contact */}
-            <div className="text-center p-4 bg-primary/5 rounded-xl">
-              <p className="text-sm text-muted-foreground">For any queries or to reschedule, contact:</p>
-              <p className="font-bold text-primary text-lg">+91 98765 43210</p>
+            <hr className="border-border mb-6" />
+
+            {/* Appointment Details */}
+            <div className="mb-6">
+              <h6 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-primary" />
+                Appointment Details
+              </h6>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <p><span className="text-muted-foreground">Date:</span> <span className="font-medium">{formatDate(appointment.date)}</span></p>
+                <p><span className="text-muted-foreground">Time:</span> <span className="font-medium">{getTimeSlotLabel()}</span></p>
+              </div>
+            </div>
+
+            <hr className="border-border mb-6" />
+
+            {/* Important Instructions */}
+            <div className="mb-6">
+              <h6 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <FileText className="w-4 h-4 text-primary" />
+                Important Instructions
+              </h6>
+              <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                <li>Please arrive 15 minutes early</li>
+                <li>Carry this appointment slip</li>
+                <li>Bring previous medical records if available</li>
+                <li>Carry a valid ID proof (Aadhar/PAN/Driving License)</li>
+                <li>Consultation fee: ₹{doctor.consultationFee}</li>
+              </ul>
+            </div>
+
+            {/* Footer Note */}
+            <div className="pt-4 border-t border-border">
+              <p className="text-xs text-muted-foreground text-center">
+                This is a system-generated appointment slip and does not require a signature.
+              </p>
             </div>
           </motion.div>
 
@@ -243,33 +231,33 @@ const AppointmentSlipPage = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-            className="flex flex-col sm:flex-row gap-4 mt-6 print:hidden"
+            transition={{ delay: 0.4 }}
+            className="flex flex-col sm:flex-row gap-4 mt-6"
           >
             <Button 
-              onClick={handlePrint}
+              onClick={downloadPDF}
+              disabled={downloaded}
               className="flex-1 btn-primary h-12"
             >
-              <Printer className="w-5 h-5 mr-2" />
-              Print Slip
+              <Download className="w-5 h-5 mr-2" />
+              {downloaded ? "PDF Downloaded" : "Download PDF"}
             </Button>
-            <Link to="/" className="flex-1">
-              <Button 
-                variant="outline"
-                className="w-full h-12 border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-              >
-                <Home className="w-5 h-5 mr-2" />
-                Back to Home
-              </Button>
-            </Link>
+            <Button 
+              variant="outline"
+              onClick={() => navigate("/")}
+              className="flex-1 h-12 border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+            >
+              <Home className="w-5 h-5 mr-2" />
+              Go to Home
+            </Button>
           </motion.div>
 
           {/* Book Another */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-            className="text-center mt-8 print:hidden"
+            transition={{ delay: 0.6 }}
+            className="text-center mt-8"
           >
             <Link 
               to="/doctors" 
@@ -282,22 +270,6 @@ const AppointmentSlipPage = () => {
       </div>
 
       <Footer />
-
-      {/* Print Styles */}
-      <style>{`
-        @media print {
-          header, footer, .print\\:hidden {
-            display: none !important;
-          }
-          body {
-            background: white !important;
-          }
-          .card-hospital {
-            box-shadow: none !important;
-            border: 1px solid #e5e7eb;
-          }
-        }
-      `}</style>
     </div>
   );
 };
