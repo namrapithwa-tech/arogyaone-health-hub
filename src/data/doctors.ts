@@ -3,7 +3,7 @@ import { DoctorWithTimings } from "@/types/doctor";
 export const doctors: DoctorWithTimings[] = [
   {
     id: 1,
-    name: "Dr. Rajesh Kumar",
+    name: "Dr. Jeel Pithwa",
     department: "Cardiology",
     qualification: "MBBS, MD (Cardiology), DM",
     experience: 15,
@@ -20,7 +20,7 @@ export const doctors: DoctorWithTimings[] = [
   },
   {
     id: 2,
-    name: "Dr. Priya Sharma",
+    name: "Dr. Jensi Pithwa",
     department: "Neurology",
     qualification: "MBBS, MD (Neurology), DM",
     experience: 12,
@@ -37,7 +37,7 @@ export const doctors: DoctorWithTimings[] = [
   },
   {
     id: 3,
-    name: "Dr. Arun Patel",
+    name: "Dr. Namra Pithwa",
     department: "Orthopedics",
     qualification: "MBBS, MS (Ortho), Fellowship (Joint Replacement)",
     experience: 18,
@@ -54,7 +54,7 @@ export const doctors: DoctorWithTimings[] = [
   },
   {
     id: 4,
-    name: "Dr. Sneha Reddy",
+    name: "Dr. Sumit Chauhan",
     department: "Pediatrics",
     qualification: "MBBS, MD (Pediatrics), Fellowship (Neonatology)",
     experience: 10,
@@ -71,7 +71,7 @@ export const doctors: DoctorWithTimings[] = [
   },
   {
     id: 5,
-    name: "Dr. Mohammed Ali",
+    name: "Dr. Meet Kacha",
     department: "General Medicine",
     qualification: "MBBS, MD (Internal Medicine)",
     experience: 20,
@@ -88,7 +88,7 @@ export const doctors: DoctorWithTimings[] = [
   },
   {
     id: 6,
-    name: "Dr. Kavitha Menon",
+    name: "Dr. Manish Naina",
     department: "Radiology",
     qualification: "MBBS, MD (Radiology)",
     experience: 14,
