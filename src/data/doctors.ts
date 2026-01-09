@@ -88,7 +88,7 @@ export const doctors: DoctorWithTimings[] = [
   },
   {
     id: 6,
-    name: "Dr. Manish Naina",
+    name: "Dr. Manish Prajapati",
     department: "Radiology",
     qualification: "MBBS, MD (Radiology)",
     experience: 14,
