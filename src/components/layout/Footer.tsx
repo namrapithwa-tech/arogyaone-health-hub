@@ -93,14 +93,15 @@ const Footer = () => {
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                 <span className="text-muted-foreground">
-                  123 Healthcare Avenue,<br />
-                  Medical District, City - 400001
+                  Mavdi Chokadi,<br />
+                  150ft Ring Road,<br />
+                  Rajkot - 360004, Gujarat, India
                 </span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-primary flex-shrink-0" />
-                <a href="tel:+919876543210" className="text-muted-foreground hover:text-primary transition-colors">
-                  +91 98765 43210
+                <a href="tel:+919173316294" className="text-muted-foreground hover:text-primary transition-colors">
+                  +91 91733 16294
                 </a>
               </li>
               <li className="flex items-center gap-3">
@@ -125,7 +126,7 @@ const Footer = () => {
         <div className="container-custom py-8">
           <div className="w-full h-64 rounded-2xl overflow-hidden bg-background/10">
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3771.985259350671!2d72.87564541490216!3d19.017656687107707!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7cf26f4972f27%3A0x2b0e555f7c1d3b5f!2sMumbai%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1635767890123!5m2!1sen!2sin"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3692.393928037316!2d70.7836920753354!3d22.263062929713357!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3959ca5dbb9dce8b%3A0xb806abb2548939fb!2sMavdi%20Chowkdi%2C%20Rajkot%2C%20Gujarat%20360004!5e0!3m2!1sen!2sin!4v1768455927273!5m2!1sen!2sin"
               width="100%"
               height="100%"
               style={{ border: 0 }}
@@ -144,7 +145,7 @@ const Footer = () => {
           <span className="text-lg font-semibold">Emergency? Need Immediate Help?</span>
           <a href="tel:+919876543210" className="flex items-center gap-2 bg-background text-foreground px-6 py-2 rounded-lg font-semibold hover:bg-background/90 transition-colors">
             <Phone className="w-5 h-5" />
-            Call +91 98765 43210
+            Call +91 99790 16294
           </a>
         </div>
       </div>
