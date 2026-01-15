@@ -34,16 +34,17 @@ const Header = () => {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Phone className="w-4 h-4" />
-              <span>+91 98765 43210</span>
+              <span>+91 91733 16294</span>
             </div>
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4" />
-              <span>Mon - Sat: 8:00 AM - 8:00 PM</span>
+              <span>OPD Timings :- Mon - Sat: 8:00 AM - 8:00 PM</span>
+              <span className="text-emergency font-medium">&nbsp;&nbsp;Emergency:</span> 24/7
             </div>
           </div>
           <div className="flex items-center gap-2">
             <MapPin className="w-4 h-4" />
-            <span>123 Healthcare Avenue, Medical District</span>
+            <span>Mavdi Chokadi, Rajkot - 360004</span>
           </div>
         </div>
       </div>
@@ -65,7 +66,7 @@ const Header = () => {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-foreground">ArogyaOne</h1>
-                <p className="text-xs text-muted-foreground">Complete Healthcare</p>
+                <p className="text-xs text-muted-foreground">Multispecialist Hospital</p>
               </div>
             </Link>
 
@@ -88,7 +89,7 @@ const Header = () => {
 
             {/* CTA Button */}
             <div className="hidden lg:flex items-center gap-4">
-              <Link to="/contact" className="btn-primary">
+              <Link to="/doctors" className="btn-primary">
                 Book Appointment
               </Link>
             </div>
@@ -133,7 +134,7 @@ const Header = () => {
                   </Link>
                 ))}
                 <Link
-                  to="/contact"
+                  to="/doctors"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="btn-primary text-center mt-2"
                 >

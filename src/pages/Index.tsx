@@ -26,6 +26,11 @@ import { departments } from "@/data/departments";
 
 const features = [
   {
+    title: "OPD Services",
+    description: "Efficient outpatient services with minimal wait times.",
+    icon: Stethoscope,
+  },
+  {
     title: "Patient Care",
     description: "Comprehensive care with personalized treatment plans for every patient.",
     icon: Users,
@@ -44,11 +49,6 @@ const features = [
     title: "Surgery",
     description: "Modern operation theatres with experienced surgical teams.",
     icon: Scissors,
-  },
-  {
-    title: "Billing",
-    description: "Transparent billing with insurance support and easy payments.",
-    icon: Receipt,
   },
   {
     title: "Follow-Up",
@@ -115,7 +115,7 @@ const Index = () => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
-                  to="/contact"
+                  to="/doctors"
                   className="inline-flex items-center justify-center gap-2 bg-primary-foreground text-primary px-8 py-4 rounded-xl font-semibold hover:bg-primary-foreground/90 transition-all duration-300 shadow-lg"
                 >
                   Book Appointment
@@ -326,7 +326,7 @@ const Index = () => {
               towards better health.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/contact" className="btn-primary inline-flex items-center justify-center gap-2">
+              <Link to="/doctors" className="btn-primary inline-flex items-center justify-center gap-2">
                 Book Appointment
                 <ChevronRight className="w-5 h-5" />
               </Link>

@@ -342,7 +342,7 @@ const AboutPage = () => {
               Join thousands of satisfied patients who trust us with their healthcare needs.
             </p>
             <Link 
-              to="/contact" 
+              to="/doctors" 
               className="inline-flex items-center gap-2 bg-primary-foreground text-primary px-8 py-4 rounded-xl font-semibold hover:bg-primary-foreground/90 transition-all duration-300"
             >
               Book an Appointment
