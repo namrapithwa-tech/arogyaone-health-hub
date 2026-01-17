@@ -1,11 +1,31 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SectionTitle from "@/components/ui/SectionTitle";
 import DoctorCard from "@/components/cards/DoctorCard";
-import { doctors } from "@/data/doctors";
+import { getDoctors } from "@/data/doctors";
+import { DoctorWithTimings } from "@/types/doctor";
 
 const DoctorsPage = () => {
+  const [doctors, setDoctors] = useState<DoctorWithTimings[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        const data = await getDoctors();
+        setDoctors(data);
+      } catch (error) {
+        console.error("Failed to load doctors", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDoctors();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -23,7 +43,7 @@ const DoctorsPage = () => {
               Our Doctors
             </h1>
             <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto">
-              Meet our team of experienced and qualified medical professionals 
+              Meet our team of experienced and qualified medical professionals
               dedicated to providing exceptional healthcare.
             </p>
           </motion.div>
@@ -39,11 +59,17 @@ const DoctorsPage = () => {
             description="Our doctors bring years of experience and expertise across various specialties."
           />
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {doctors.map((doctor, index) => (
-              <DoctorCard key={doctor.id} doctor={doctor} index={index} />
-            ))}
-          </div>
+          {loading ? (
+            <div className="text-center py-12 text-muted-foreground">
+              Loading doctors...
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {doctors.map((doctor, index) => (
+                <DoctorCard key={doctor.id} doctor={doctor} index={index} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
