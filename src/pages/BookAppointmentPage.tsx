@@ -8,13 +8,15 @@ import {
   Calendar, 
   Clock, 
   Award,
-  Stethoscope,
   AlertCircle,
-  CheckCircle2
+  CheckCircle2,
+  Loader2
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { doctors } from "@/data/doctors";
+import { useDoctor, formatDoctorForDisplay } from "@/hooks/useDoctors";
+import { useCreateAppointment } from "@/hooks/useAppointments";
+import { ApiAppointment } from "@/api/api";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -38,7 +40,8 @@ interface AppointmentFormData {
 const BookAppointmentPage = () => {
   const { doctorId } = useParams();
   const navigate = useNavigate();
-  const doctor = doctors.find((d) => d.id === Number(doctorId));
+  const { data: apiDoctor, isLoading: loadingDoctor } = useDoctor(doctorId);
+  const createAppointment = useCreateAppointment();
 
   const [formData, setFormData] = useState<AppointmentFormData>({
     name: "",
@@ -52,7 +55,20 @@ const BookAppointmentPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<AppointmentFormData>>({});
 
-  if (!doctor) {
+  if (loadingDoctor) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container-custom py-32 text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
+          <p className="text-muted-foreground mt-4">Loading doctor information...</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!apiDoctor) {
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -68,6 +84,8 @@ const BookAppointmentPage = () => {
       </div>
     );
   }
+
+  const doctor = formatDoctorForDisplay(apiDoctor);
 
   const validateForm = (): boolean => {
     const newErrors: Partial<AppointmentFormData> = {};
@@ -119,7 +137,7 @@ const BookAppointmentPage = () => {
     
     const appointmentId = generateAppointmentId();
     
-    const appointment = {
+    const appointment: ApiAppointment = {
       id: appointmentId,
       doctorId: doctor.id,
       patientId: null,
@@ -135,16 +153,19 @@ const BookAppointmentPage = () => {
       createdAt: new Date().toISOString(),
     };
 
-    // Store in localStorage for demo (replace with API call later)
-    const existingAppointments = JSON.parse(localStorage.getItem("appointments") || "[]");
-    existingAppointments.push(appointment);
-    localStorage.setItem("appointments", JSON.stringify(existingAppointments));
-
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setIsSubmitting(false);
-    navigate(`/appointment-slip/${appointmentId}`);
+    try {
+      await createAppointment.mutateAsync(appointment);
+      navigate(`/appointment-slip/${appointmentId}`);
+    } catch (error) {
+      console.error("Failed to create appointment:", error);
+      // Fallback to localStorage if API fails
+      const existingAppointments = JSON.parse(localStorage.getItem("appointments") || "[]");
+      existingAppointments.push(appointment);
+      localStorage.setItem("appointments", JSON.stringify(existingAppointments));
+      navigate(`/appointment-slip/${appointmentId}`);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleInputChange = (field: keyof AppointmentFormData, value: string) => {
@@ -197,6 +218,9 @@ const BookAppointmentPage = () => {
                 src={doctor.image}
                 alt={doctor.name}
                 className="w-32 h-32 rounded-2xl object-cover object-top shadow-md"
+                onError={(e) => {
+                  e.currentTarget.src = "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop";
+                }}
               />
               <div className="flex-1">
                 <span className="badge-department mb-2 inline-block">{doctor.department}</span>
@@ -381,70 +405,73 @@ const BookAppointmentPage = () => {
                 
                 <div className="grid sm:grid-cols-2 gap-4">
                   {/* Morning Slot */}
-                  <label 
-                    className={`relative flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                      formData.time === "morning" 
-                        ? "border-primary bg-primary/5" 
-                        : "border-border hover:border-primary/50"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="timeSlot"
-                      value="morning"
-                      checked={formData.time === "morning"}
-                      onChange={(e) => handleInputChange("time", e.target.value)}
-                      className="sr-only"
-                    />
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      formData.time === "morning" ? "border-primary" : "border-muted-foreground"
-                    }`}>
+                  {doctor.opdTimings?.morning && (
+                    <label 
+                      className={`relative flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                        formData.time === "morning" 
+                          ? "border-primary bg-primary/5" 
+                          : "border-border hover:border-primary/50"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="timeSlot"
+                        value="morning"
+                        checked={formData.time === "morning"}
+                        onChange={(e) => handleInputChange("time", e.target.value)}
+                        className="sr-only"
+                      />
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        formData.time === "morning" ? "border-primary" : "border-muted-foreground"
+                      }`}>
+                        {formData.time === "morning" && (
+                          <div className="w-2.5 h-2.5 rounded-full bg-primary" />
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-foreground">Morning Slot</p>
+                        <p className="text-sm text-primary font-medium">{doctor.opdTimings.morning}</p>
+                      </div>
                       {formData.time === "morning" && (
-                        <div className="w-2.5 h-2.5 rounded-full bg-primary" />
+                        <CheckCircle2 className="absolute top-4 right-4 w-5 h-5 text-primary" />
                       )}
-                    </div>
-                    <div>
-                      <p className="font-semibold text-foreground">Morning Slot</p>
-                      <p className="text-sm text-primary font-medium">{doctor.opdTimings.morning}</p>
-                    </div>
-                    {formData.time === "morning" && (
-                      <CheckCircle2 className="absolute top-4 right-4 w-5 h-5 text-primary" />
-                    )}
-                  </label>
+                    </label>
+                  )}
 
                   {/* Evening Slot */}
-                  <label 
-                    className={`relative flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                      formData.time === "evening" 
-                        ? "border-primary bg-primary/5" 
-                        : "border-border hover:border-primary/50"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="timeSlot"
-                      value="evening"
-                      checked={formData.time === "evening"}
-                      onChange={(e) => handleInputChange("time", e.target.value)}
-                      className="sr-only"
-                    />
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      formData.time === "evening" ? "border-primary" : "border-muted-foreground"
-                    }`}>
+                  {doctor.opdTimings?.evening && (
+                    <label 
+                      className={`relative flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                        formData.time === "evening" 
+                          ? "border-primary bg-primary/5" 
+                          : "border-border hover:border-primary/50"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="timeSlot"
+                        value="evening"
+                        checked={formData.time === "evening"}
+                        onChange={(e) => handleInputChange("time", e.target.value)}
+                        className="sr-only"
+                      />
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        formData.time === "evening" ? "border-primary" : "border-muted-foreground"
+                      }`}>
+                        {formData.time === "evening" && (
+                          <div className="w-2.5 h-2.5 rounded-full bg-primary" />
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-foreground">Evening Slot</p>
+                        <p className="text-sm text-primary font-medium">{doctor.opdTimings.evening}</p>
+                      </div>
                       {formData.time === "evening" && (
-                        <div className="w-2.5 h-2.5 rounded-full bg-primary" />
+                        <CheckCircle2 className="absolute top-4 right-4 w-5 h-5 text-primary" />
                       )}
-                    </div>
-                    <div>
-                      <p className="font-semibold text-foreground">Evening Slot</p>
-                      <p className="text-sm text-primary font-medium">{doctor.opdTimings.evening}</p>
-                    </div>
-                    {formData.time === "evening" && (
-                      <CheckCircle2 className="absolute top-4 right-4 w-5 h-5 text-primary" />
-                    )}
-                  </label>
+                    </label>
+                  )}
                 </div>
-
                 {errors.time && (
                   <p className="text-sm text-destructive flex items-center gap-1">
                     <AlertCircle className="w-3 h-3" /> {errors.time}
@@ -453,24 +480,32 @@ const BookAppointmentPage = () => {
               </div>
             </motion.div>
 
-            {/* Important Notes */}
+            {/* Important Instructions */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.4 }}
-              className="bg-accent/30 border border-accent rounded-xl p-4 mb-6"
+              className="card-hospital mb-6"
             >
-              <div className="flex items-start gap-3">
-                <Stethoscope className="w-5 h-5 text-accent-foreground mt-0.5" />
-                <div>
-                  <p className="font-medium text-accent-foreground mb-2">Important Instructions</p>
-                  <ul className="text-sm text-accent-foreground/80 space-y-1">
-                    <li>• Please visit the Registration Desk on your appointment day</li>
-                    <li>• Carry a valid ID proof when visiting the hospital</li>
-                    <li>• Arrive 15 minutes before your scheduled time</li>
-                  </ul>
-                </div>
-              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-3">Important Instructions</h3>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                  Please arrive 15 minutes before your scheduled time
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                  Carry a valid ID proof (Aadhar/PAN/Driving License)
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                  Bring previous medical records if available
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                  Consultation Fee: ₹{doctor.consultationFee}
+                </li>
+              </ul>
             </motion.div>
 
             {/* Submit Button */}
@@ -482,18 +517,18 @@ const BookAppointmentPage = () => {
               <Button
                 type="submit"
                 disabled={!isFormValid || isSubmitting}
-                className="w-full btn-primary h-14 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-primary w-full h-14 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                     Booking Appointment...
-                  </span>
+                  </>
                 ) : (
-                  "Confirm Appointment"
+                  <>
+                    <Calendar className="w-5 h-5 mr-2" />
+                    Confirm Appointment
+                  </>
                 )}
               </Button>
             </motion.div>

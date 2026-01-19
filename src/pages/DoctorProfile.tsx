@@ -8,17 +8,32 @@ import {
   IndianRupee, 
   ArrowLeft,
   Phone,
-  ChevronRight
+  ChevronRight,
+  Loader2
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { doctors } from "@/data/doctors";
+import { useDoctor, useDoctors, formatDoctorForDisplay } from "@/hooks/useDoctors";
 
 const DoctorProfile = () => {
   const { id } = useParams();
-  const doctor = doctors.find((d) => d.id === Number(id));
+  const { data: apiDoctor, isLoading, error } = useDoctor(id);
+  const { data: allDoctors } = useDoctors();
 
-  if (!doctor) {
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container-custom py-32 text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
+          <p className="text-muted-foreground mt-4">Loading doctor profile...</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (error || !apiDoctor) {
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -33,6 +48,12 @@ const DoctorProfile = () => {
       </div>
     );
   }
+
+  const doctor = formatDoctorForDisplay(apiDoctor);
+  const otherDoctors = allDoctors
+    ?.filter(d => d.id !== apiDoctor.id && d.is_available)
+    .slice(0, 3)
+    .map(formatDoctorForDisplay) || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -66,6 +87,9 @@ const DoctorProfile = () => {
                 src={doctor.image}
                 alt={doctor.name}
                 className="w-full h-full object-cover object-top min-h-[400px]"
+                onError={(e) => {
+                  e.currentTarget.src = "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop";
+                }}
               />
             </div>
 
@@ -106,7 +130,7 @@ const DoctorProfile = () => {
               </div>
 
               {/* Languages */}
-              {doctor.languages && (
+              {doctor.languages && doctor.languages.length > 0 && (
                 <div className="mb-8">
                   <div className="flex items-center gap-2 mb-3">
                     <Languages className="w-5 h-5 text-primary" />
@@ -153,16 +177,14 @@ const DoctorProfile = () => {
       </section>
 
       {/* Other Doctors Section */}
-      <section className="section-padding bg-secondary">
-        <div className="container-custom">
-          <h2 className="text-2xl font-bold text-foreground mb-8 text-center">
-            Other Specialists You May Like
-          </h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            {doctors
-              .filter((d) => d.id !== doctor.id)
-              .slice(0, 3)
-              .map((otherDoctor) => (
+      {otherDoctors.length > 0 && (
+        <section className="section-padding bg-secondary">
+          <div className="container-custom">
+            <h2 className="text-2xl font-bold text-foreground mb-8 text-center">
+              Other Specialists You May Like
+            </h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              {otherDoctors.map((otherDoctor) => (
                 <Link 
                   key={otherDoctor.id} 
                   to={`/doctors/${otherDoctor.id}`}
@@ -173,6 +195,9 @@ const DoctorProfile = () => {
                       src={otherDoctor.image}
                       alt={otherDoctor.name}
                       className="w-20 h-20 rounded-xl object-cover object-top"
+                      onError={(e) => {
+                        e.currentTarget.src = "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop";
+                      }}
                     />
                     <div>
                       <span className="text-xs text-primary font-medium">{otherDoctor.department}</span>
@@ -184,9 +209,10 @@ const DoctorProfile = () => {
                   </div>
                 </Link>
               ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <Footer />
     </div>

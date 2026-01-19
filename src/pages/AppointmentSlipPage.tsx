@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
@@ -10,42 +10,45 @@ import {
   User, 
   Phone, 
   Stethoscope,
-  MapPin,
   Download,
   Home,
-  FileText
+  FileText,
+  Loader2
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { doctors } from "@/data/doctors";
-
-interface Appointment {
-  id: string;
-  doctorId: number;
-  patientId: null;
-  status: string;
-  name: string;
-  phone: string;
-  age: number;
-  gender: string;
-  date: string;
-  time: string;
-  doctorName: string;
-  department: string;
-  createdAt: string;
-}
+import { useAppointment } from "@/hooks/useAppointments";
+import { useDoctor, formatDoctorForDisplay } from "@/hooks/useDoctors";
+import { ApiAppointment } from "@/api/api";
 
 const AppointmentSlipPage = () => {
   const { appointmentId } = useParams();
   const navigate = useNavigate();
   const slipRef = useRef<HTMLDivElement>(null);
   const [downloaded, setDownloaded] = useState(false);
+  const [localAppointment, setLocalAppointment] = useState<ApiAppointment | null>(null);
   
-  // Get appointment from localStorage
-  const appointments: Appointment[] = JSON.parse(localStorage.getItem("appointments") || "[]");
-  const appointment = appointments.find(a => a.id === appointmentId);
-  const doctor = appointment ? doctors.find(d => d.id === appointment.doctorId) : null;
+  // Try to fetch from API first
+  const { data: apiAppointment, isLoading: loadingAppointment } = useAppointment(appointmentId);
+  
+  // Get appointment from API or localStorage fallback
+  const appointment = apiAppointment || localAppointment;
+  
+  // Fetch doctor based on appointment's doctorId
+  const { data: apiDoctor, isLoading: loadingDoctor } = useDoctor(appointment?.doctorId);
+  const doctor = apiDoctor ? formatDoctorForDisplay(apiDoctor) : null;
+
+  // Fallback to localStorage if API doesn't find the appointment
+  useEffect(() => {
+    if (!loadingAppointment && !apiAppointment && appointmentId) {
+      const appointments: ApiAppointment[] = JSON.parse(localStorage.getItem("appointments") || "[]");
+      const found = appointments.find(a => a.id === appointmentId);
+      if (found) {
+        setLocalAppointment(found);
+      }
+    }
+  }, [loadingAppointment, apiAppointment, appointmentId]);
 
   const downloadPDF = async () => {
     if (!slipRef.current || !appointment) return;
@@ -69,6 +72,19 @@ const AppointmentSlipPage = () => {
 
     setDownloaded(true);
   };
+
+  if (loadingAppointment || loadingDoctor) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container-custom py-32 text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
+          <p className="text-muted-foreground mt-4">Loading appointment details...</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!appointment || !doctor) {
     return (
@@ -98,9 +114,9 @@ const AppointmentSlipPage = () => {
 
   const getTimeSlotLabel = () => {
     if (appointment.time === "morning") {
-      return `Morning: ${doctor.opdTimings.morning}`;
+      return `Morning: ${doctor.opdTimings?.morning || "N/A"}`;
     }
-    return `Evening: ${doctor.opdTimings.evening}`;
+    return `Evening: ${doctor.opdTimings?.evening || "N/A"}`;
   };
 
   return (
@@ -179,6 +195,9 @@ const AppointmentSlipPage = () => {
                   src={doctor.image}
                   alt={doctor.name}
                   className="w-16 h-16 rounded-xl object-cover object-top"
+                  onError={(e) => {
+                    e.currentTarget.src = "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop";
+                  }}
                 />
                 <div>
                   <p className="font-bold text-foreground text-lg">{doctor.name}</p>
