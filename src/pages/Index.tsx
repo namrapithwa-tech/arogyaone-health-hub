@@ -12,7 +12,8 @@ import {
   Shield,
   Clock,
   Award,
-  HeartPulse
+  HeartPulse,
+  Loader2
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -21,7 +22,7 @@ import FeatureCard from "@/components/cards/FeatureCard";
 import DoctorCard from "@/components/cards/DoctorCard";
 import DepartmentCard from "@/components/cards/DepartmentCard";
 import TestimonialCard from "@/components/cards/TestimonialCard";
-import { doctors } from "@/data/doctors";
+import { useDoctors, formatDoctorForDisplay } from "@/hooks/useDoctors";
 import { departments } from "@/data/departments";
 
 const features = [
@@ -86,6 +87,9 @@ const testimonials = [
 ];
 
 const Index = () => {
+  const { data: apiDoctors, isLoading: loadingDoctors } = useDoctors();
+  const doctors = apiDoctors?.filter(d => d.is_available).slice(0, 3).map(formatDoctorForDisplay) || [];
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -275,11 +279,18 @@ const Index = () => {
             description="Our team of qualified specialists is committed to providing the best medical care."
           />
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {doctors.slice(0, 3).map((doctor, index) => (
-              <DoctorCard key={doctor.id} doctor={doctor} index={index} />
-            ))}
-          </div>
+          {loadingDoctors ? (
+            <div className="flex items-center justify-center py-10">
+              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+              <span className="ml-2 text-muted-foreground">Loading doctors...</span>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {doctors.map((doctor, index) => (
+                <DoctorCard key={doctor.id} doctor={doctor} index={index} />
+              ))}
+            </div>
+          )}
 
           <div className="text-center mt-12">
             <Link to="/doctors" className="btn-primary inline-flex items-center gap-2">

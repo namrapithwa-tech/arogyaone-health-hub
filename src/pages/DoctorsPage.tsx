@@ -3,9 +3,12 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SectionTitle from "@/components/ui/SectionTitle";
 import DoctorCard from "@/components/cards/DoctorCard";
-import { doctors } from "@/data/doctors";
+import { useDoctors, formatDoctorForDisplay } from "@/hooks/useDoctors";
+import { Loader2 } from "lucide-react";
 
 const DoctorsPage = () => {
+  const { data: doctors, isLoading, error } = useDoctors();
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -39,11 +42,31 @@ const DoctorsPage = () => {
             description="Our doctors bring years of experience and expertise across various specialties."
           />
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {doctors.map((doctor, index) => (
-              <DoctorCard key={doctor.id} doctor={doctor} index={index} />
-            ))}
-          </div>
+          {isLoading && (
+            <div className="flex items-center justify-center py-20">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              <span className="ml-3 text-muted-foreground">Loading doctors...</span>
+            </div>
+          )}
+
+          {error && (
+            <div className="text-center py-20">
+              <p className="text-destructive text-lg">Failed to load doctors. Please try again later.</p>
+              <p className="text-muted-foreground mt-2">Make sure your HMS API is running at http://localhost:5000</p>
+            </div>
+          )}
+
+          {doctors && (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {doctors.filter(d => d.is_available).map((doctor, index) => (
+                <DoctorCard 
+                  key={doctor.id} 
+                  doctor={formatDoctorForDisplay(doctor)} 
+                  index={index} 
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
