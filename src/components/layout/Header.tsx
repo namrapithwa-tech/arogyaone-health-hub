@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Phone, Clock, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import logo from "../../../public/logo.png";
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -61,11 +62,11 @@ const Header = () => {
           <div className="flex items-center justify-between h-20">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl gradient-bg flex items-center justify-center">
-                <span className="text-2xl font-bold text-primary-foreground">A</span>
+              <div className="w-12 h-12 rounded-xl  flex items-center justify-center">
+                <img src={logo} alt="ArogyaOne Logo" className="w-15 h-15" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground">ArogyaOne</h1>
+                <h1 className="text-xl font-medium"><span className="font-extrabold">Arogya</span>One</h1>
                 <p className="text-xs text-muted-foreground">Multispecialist Hospital</p>
               </div>
             </Link>

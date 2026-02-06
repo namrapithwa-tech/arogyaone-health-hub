@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, Clock, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import logo from "../../../public/logo.png";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -12,12 +13,12 @@ const Footer = () => {
           {/* Brand Column */}
           <div>
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
-                <span className="text-2xl font-bold text-primary-foreground">A</span>
+              <div className="w-18 h-18 rounded-xl  flex items-center justify-center">
+                <img src={logo} alt="ArogyaOne Logo" className="w-16 h-16" />
               </div>
               <div>
-                <h3 className="text-xl font-bold">ArogyaOne</h3>
-                <p className="text-sm text-muted-foreground">Complete Healthcare</p>
+                <h3 className="text-xl font-medium"><span className="font-extrabold">Arogya</span>One</h3>
+                <p className="text-sm text-muted-foreground">Multispecialist Hospital</p>
               </div>
             </div>
             <p className="text-muted-foreground mb-6 leading-relaxed">
@@ -153,7 +154,7 @@ const Footer = () => {
       {/* Copyright */}
       <div className="bg-foreground border-t border-background/10 py-6">
         <div className="container-custom text-center text-muted-foreground text-sm">
-          <p>© {currentYear} ArogyaOne Hospital. All rights reserved.</p>
+          <p>© {currentYear} ArogyaOne Hospital Managment System. All rights reserved.</p>
         </div>
       </div>
     </footer>
