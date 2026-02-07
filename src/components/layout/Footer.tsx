@@ -154,7 +154,7 @@ const Footer = () => {
       {/* Copyright */}
       <div className="bg-foreground border-t border-background/10 py-6">
         <div className="container-custom text-center text-muted-foreground text-sm">
-          <p>© {currentYear} ArogyaOne Hospital Managment System. All rights reserved.</p>
+          <p>© {currentYear} <span className="font-extrabold"> - Arogya</span><span className="font-medium">One</span> Hospital Managment System. All rights reserved.</p>
         </div>
       </div>
     </footer>

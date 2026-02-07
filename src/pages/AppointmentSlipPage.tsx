@@ -3,17 +3,22 @@ import { useRef, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-import { 
-  CheckCircle2, 
-  Calendar, 
-  Clock, 
-  User, 
-  Phone, 
+import {
+  CheckCircle2,
+  Calendar,
+  Clock,
+  User,
+  Phone,
   Stethoscope,
   Download,
   Home,
   FileText,
-  Loader2
+  Loader2,
+  MapPinHouse,
+  Hospital,
+  PhoneCall,
+  Mail,
+  FileUser
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -21,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { useAppointment } from "@/hooks/useAppointments";
 import { useDoctor, formatDoctorForDisplay } from "@/hooks/useDoctors";
 import { ApiAppointment } from "@/api/api";
+import logo from "../../public/logo.png";
 
 const AppointmentSlipPage = () => {
   const { appointmentId } = useParams();
@@ -28,13 +34,13 @@ const AppointmentSlipPage = () => {
   const slipRef = useRef<HTMLDivElement>(null);
   const [downloaded, setDownloaded] = useState(false);
   const [localAppointment, setLocalAppointment] = useState<ApiAppointment | null>(null);
-  
+
   // Try to fetch from API first
   const { data: apiAppointment, isLoading: loadingAppointment } = useAppointment(appointmentId);
-  
+
   // Get appointment from API or localStorage fallback
   const appointment = apiAppointment || localAppointment;
-  
+
   // Fetch doctor based on appointment's doctorId
   const { data: apiDoctor, isLoading: loadingDoctor } = useDoctor(appointment?.doctorId);
   const doctor = apiDoctor ? formatDoctorForDisplay(apiDoctor) : null;
@@ -150,10 +156,40 @@ const AppointmentSlipPage = () => {
             transition={{ delay: 0.2 }}
             className="bg-white border border-border rounded-xl p-8 shadow-hospital"
           >
-            {/* Hospital Header */}
-            <div className="border-b border-border pb-4 mb-6">
-              <h4 className="text-2xl font-bold text-primary">ArogyaOne Hospital</h4>
-              <p className="text-muted-foreground text-sm">123, Healthcare Boulevard, Medical City, Mumbai - 400001</p>
+            {/* Hospital Letterhead Header */}
+            <div className="border-b-2 border-gray-300 pb-3 mb-4">
+              <div className="flex items-center justify-between">
+
+                {/* Left: Logo + Hospital Name */}
+                <div className="flex items-center gap-3">
+                  <img
+                    src={logo}
+                    alt="ArogyaOne Logo"
+                    className="w-14 h-14 object-contain"
+                  />
+
+                  <div>
+                    <h1 className="text-2xl font-semibold  text-primary leading-tight">
+                      <span className="font-extrabold">Arogya</span><span className="font-medium">One</span> Hospital
+                    </h1>
+                    <p className="text-xs text-muted-foreground">
+                      One Platform, Complete Healthcare
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right: Address & Contact */}
+                <div className="text-right text-sm text-gray-700">
+                  <p className="font-medium"><Hospital className="w-4 h-4 text-primary inline mr-1" />Mavdi Chokadi, Rajkot – 360004</p>
+                  <p><PhoneCall className="w-4 h-4 text-primary inline mr-1" />+91 91733 16294</p>
+                  <p><Mail className="w-4 h-4 text-primary inline mr-1" /> info@arogyaone.com</p>
+                </div>
+              </div>
+            </div>
+            <div className="text-center mb-4">
+              <h2 className="text-lg font-bold uppercase  tracking-wide">
+                Appointment Slip
+              </h2>
             </div>
 
             {/* Appointment Confirmed Card */}
@@ -171,7 +207,7 @@ const AppointmentSlipPage = () => {
             {/* Patient Information */}
             <div className="mb-6">
               <h6 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                <User className="w-4 h-4 text-primary" />
+                <FileUser className="w-4 h-4 text-primary" />
                 Patient Information
               </h6>
               <div className="grid grid-cols-2 gap-3 text-sm">
@@ -191,17 +227,8 @@ const AppointmentSlipPage = () => {
                 Doctor Information
               </h6>
               <div className="flex items-center gap-4">
-                <img
-                  src={doctor.image}
-                  alt={doctor.name}
-                  className="w-16 h-16 rounded-xl object-cover object-top"
-                  onError={(e) => {
-                    e.currentTarget.src = "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop";
-                  }}
-                />
                 <div>
-                  <p className="font-bold text-foreground text-lg">{doctor.name}</p>
-                  <p className="text-primary font-medium">{doctor.department}</p>
+                  <p className="font-bold text-primary text-lg">{doctor.name} <span className="text-foreground font-medium">({doctor.department})</span></p>
                   <p className="text-sm text-muted-foreground">{doctor.qualification}</p>
                 </div>
               </div>
@@ -253,7 +280,7 @@ const AppointmentSlipPage = () => {
             transition={{ delay: 0.4 }}
             className="flex flex-col sm:flex-row gap-4 mt-6"
           >
-            <Button 
+            <Button
               onClick={downloadPDF}
               disabled={downloaded}
               className="flex-1 btn-primary h-12"
@@ -261,7 +288,7 @@ const AppointmentSlipPage = () => {
               <Download className="w-5 h-5 mr-2" />
               {downloaded ? "PDF Downloaded" : "Download PDF"}
             </Button>
-            <Button 
+            <Button
               variant="outline"
               onClick={() => navigate("/")}
               className="flex-1 h-12 border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground"
@@ -278,8 +305,8 @@ const AppointmentSlipPage = () => {
             transition={{ delay: 0.6 }}
             className="text-center mt-8"
           >
-            <Link 
-              to="/doctors" 
+            <Link
+              to="/doctors"
               className="text-primary hover:underline font-medium"
             >
               Book Another Appointment →

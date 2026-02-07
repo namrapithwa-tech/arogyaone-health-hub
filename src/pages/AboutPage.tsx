@@ -68,8 +68,8 @@ const AboutPage = () => {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <h1 className="text-4xl md:text-5xl font-bold text-primary-foreground mb-4">
-              About ArogyaOne
+            <h1 className="text-4xl md:text-5xl font-semibold text-primary-foreground mb-4">
+              About<span className="font-extrabold"> &nbsp;Arogya</span><span className="font-medium">One</span>
             </h1>
             <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto">
               A legacy of trust and excellence in healthcare since 1998.
